@@ -1,0 +1,56 @@
+draincheck - preflight maintenance analysis
+Timestamp: 2026-10-10T21:00:00Z
+
+=== FINDINGS SUMMARY ===
+  BLOCKED: 3
+  RISK:    7
+  UNKNOWN: 4
+
+=== WORKLOADS UNDER SEVERAL RULES (3) ===
+Deployment/shop/cart    MISSING_RESOURCE_REQUESTS, POD_LOCAL_STORAGE, SINGLE_REPLICA_WORKLOAD
+Pod/shop/bare           PDB_OVERLAPPING_SELECTORS, POD_OWNERSHIP
+StatefulSet/shop/redis  MISSING_RESOURCE_REQUESTS, POD_LOCAL_STORAGE
+
+=== BLOCKED (3) ===
+
+[NODE_NOT_SCHEDULABLE] 1 finding
+  Node/n1: d
+
+[NO_REMAINING_NODES] 1 finding
+  Node/n1: d
+
+[POD_OWNERSHIP] 1 finding
+  Pod/shop/bare: d
+
+=== RISK (7) ===
+
+[MISSING_RESOURCE_REQUESTS] 2 findings
+  Deployment/shop/cart: d
+  StatefulSet/shop/redis: d
+
+[PDB_OVERLAPPING_SELECTORS] 1 finding
+  Pod/shop/bare: d
+
+[POD_LOCAL_STORAGE] 2 findings
+  Deployment/shop/cart: d
+  StatefulSet/shop/redis: d
+
+[SINGLE_REPLICA_WORKLOAD] 2 findings
+  Deployment/shop/cart: d
+  Deployment/shop/solo: d
+
+=== UNKNOWN (4) ===
+
+[PDB_OPERATOR_MANAGED] 1 finding
+  Namespace/shop: d
+
+[PDB_STALE_STATUS] 1 finding
+  PodDisruptionBudget/shop/pdb: d
+
+[PDB_SYNC_FAILED] 1 finding
+  PodDisruptionBudget/shop/pdb: d
+
+[PDB_UNSATISFIABLE] 1 finding
+  Namespace/shop: d
+
+This report describes the observed cluster state at 2026-10-10T21:00:00Z and does not guarantee execution success. Cluster state may drift immediately after analysis.
