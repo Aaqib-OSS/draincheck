@@ -35,12 +35,12 @@ func WriteText(w io.Writer, fs []findings.Finding, taken time.Time, verbose bool
 	buf.WriteString("draincheck - preflight maintenance analysis\n")
 	fmt.Fprintf(&buf, "Timestamp: %s\n\n", formatTimestamp(taken))
 	writeSummary(&buf, sorted)
+	collapsed := writeWorkloadTable(&buf, sorted, verbose)
 	writeDrainFlags(&buf, flags)
 
 	if len(sorted) == 0 {
 		buf.WriteString("\nNo findings reported.\n")
 	}
-	collapsed := false
 	for _, sev := range textSeverities {
 		if verbose {
 			writeVerboseSection(&buf, sev, sorted, cat)
