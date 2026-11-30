@@ -34,6 +34,12 @@ entries under `[Unreleased]` in the same pull request as the change (see
 
 #### Report
 
+- The text report now has a `=== WORKLOADS UNDER SEVERAL RULES (N) ===` section
+  after the summary: each workload with findings from two or more rules, with
+  the rules that fired, ranked by rule count so the worst offenders come first.
+  The compact layout shows 5 rows and then `... and M more`; `--verbose` shows
+  all. Nothing else in the text changes and the JSON is unchanged (#183).
+
 - Every finding now carries the read-only `kubectl` commands that confirm it,
   with its own names filled in, as a `verify` array in the JSON report and as a
   `Verify:` block in the text report. The compact text layout prints it for

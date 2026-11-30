@@ -24,7 +24,7 @@ func ruleFindings(rule string, namespaces []string) []findings.Finding {
 		fs[i] = findings.Finding{
 			RuleID:      rule,
 			Severity:    findings.Risk,
-			Resource:    findings.ResourceRef{Kind: kind, Namespace: ns, Name: fmt.Sprintf("r-%02d", i)},
+			Resource:    findings.ResourceRef{Kind: kind, Namespace: ns, Name: fmt.Sprintf("%s-%02d", strings.ToLower(rule), i)},
 			Description: "d",
 		}
 	}
