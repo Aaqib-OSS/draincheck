@@ -82,6 +82,7 @@ A finding covers one cause, not one pod. A cause that reaches many pods, such as
 | `PDB_OVERLAPPING_SELECTORS` | pod | the pod |
 | `NODE_NOT_SCHEDULABLE` | run (all affected nodes together) | the affected node names, joined by commas |
 | `NO_REMAINING_NODES` | run | the target node names, joined by commas |
+| `TARGET_NODE_NOT_READY` | target node | the node |
 | `WORKLOAD_UNTOLERATED_TAINTS` | owning workload | the workload |
 | `WORKLOAD_UNMATCHED_NODE_LABELS` | owning workload | the workload |
 | `WORKLOAD_PLACEMENT_COMBINED` | owning workload | the workload |
@@ -323,6 +324,19 @@ Raised when the drain moves pods and no node is left that takes them: every node
 - When the nodes left exist but are all cordoned or not `Ready`, `NODE_NOT_SCHEDULABLE` is reported too and names them.
 - A node that reports no `Ready` condition counts as room.
 - Taints are judged as the scheduler does (`Equal` and `Exists`, empty key or effect, `tolerationSeconds` ignored; `PreferNoSchedule` never removes room). The rule is silent as soon as one moving pod can land on one node left; room for some pods and none for others is `WORKLOAD_UNTOLERATED_TAINTS`. Affinity, selectors and capacity are not looked at, so a finding-free run does not promise the pods fit.
+
+### `TARGET_NODE_NOT_READY`
+
+Severity: `RISK`.
+
+Raised for a target node whose `Ready` condition is `False` or `Unknown` while it has pods the drain waits for. Without a working kubelet nothing confirms that an evicted pod has stopped, so it can stay `Terminating` and `kubectl drain` waits until its `--timeout`. It is `RISK`, so it makes the run exit `1` only with `--fail-on risk` or `any`.
+
+- **Resource:** `Node/<name>`. One finding per target node.
+- **Description:** the node, the Ready status and reason, how many pods the drain waits for and how many of them are already terminating.
+- **Evidence:** `node`, `ready_status`, `reason` (omitted when empty), `pods_waiting` and `pods_terminating`.
+- `Unknown` means the kubelet stopped reporting. `False` means it reports the node as not Ready; a stopped runtime or missing network configuration still leaves pods `Terminating`, and the text says so.
+- Silent for a node with no `Ready` condition and for one with nothing to wait for: DaemonSet, static and finished pods, pods with `terminationGracePeriodSeconds: 0` that are not yet terminating, and pods `--pod-selector` leaves out.
+- Cordoning the node does not change the finding.
 
 ### `WORKLOAD_UNTOLERATED_TAINTS`
 

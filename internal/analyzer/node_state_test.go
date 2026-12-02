@@ -47,3 +47,16 @@ func TestUnschedulable(t *testing.T) {
 		})
 	}
 }
+
+func TestReadyCondition(t *testing.T) {
+	node := corev1.Node{Status: corev1.NodeStatus{Conditions: []corev1.NodeCondition{
+		{Type: corev1.NodeMemoryPressure, Status: corev1.ConditionTrue},
+		{Type: corev1.NodeReady, Status: corev1.ConditionFalse, Reason: "KubeletNotReady"},
+	}}}
+	if got, ok := readyCondition(node); !ok || got.Reason != "KubeletNotReady" {
+		t.Errorf("readyCondition() = %+v, %v", got, ok)
+	}
+	if _, ok := readyCondition(corev1.Node{}); ok {
+		t.Error("a node with no conditions has no Ready condition")
+	}
+}

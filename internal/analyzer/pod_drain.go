@@ -85,6 +85,8 @@ type podDrain struct {
 	class       podClass
 	terminating bool
 	pending     bool
+	// zeroGrace is terminationGracePeriodSeconds: 0.
+	zeroGrace bool
 	// skippedByKubectl is a static pod, or a DaemonSet pod that has not
 	// finished: kubectl drain skips it. A finished DaemonSet pod is not skipped:
 	// the drain waits for it (observed with kubectl v1.36.1). Whether it skips a
@@ -104,6 +106,7 @@ func classifyPod(pod corev1.Pod, owners *inventory.OwnerResolver, drain DrainOpt
 		selected:    drain.selects(pod),
 		terminating: pod.DeletionTimestamp != nil,
 		pending:     pod.Status.Phase == corev1.PodPending,
+		zeroGrace:   terminationGrace(pod) == 0,
 
 		evictionDisabled: drain.DisableEviction,
 	}
@@ -165,6 +168,17 @@ func (d podDrain) fate() drainFate {
 // out is not listed.
 func (d podDrain) waitsForDeletion() bool {
 	return d.selected && !d.skippedByKubectl
+}
+
+// waitsOnKubelet reports whether the drain waits for the pod and only the
+// kubelet of its node can end that wait, by confirming the pod has stopped. A
+// finished pod is removed by the API server as soon as it is deleted, and so is
+// a pod with a grace period of 0; one that is already terminating is still there
+// for a reason, whatever its grace period.
+// Observed with kubectl v1.36.1 on a node with a stopped kubelet: a Completed
+// pod and a pod with grace period 0 were gone, the running pod was not.
+func (d podDrain) waitsOnKubelet() bool {
+	return d.waitsForDeletion() && d.class != classFinished && (d.terminating || !d.zeroGrace)
 }
 
 // bypassesBudget reports whether the eviction API deletes the pod without

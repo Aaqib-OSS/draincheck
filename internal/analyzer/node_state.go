@@ -15,15 +15,23 @@ import (
 func unschedulable(node corev1.Node) (findings.UnschedulableNode, bool) {
 	state := findings.UnschedulableNode{Name: node.Name, Cordoned: node.Spec.Unschedulable}
 	notReady := false
-	for _, cond := range node.Status.Conditions {
-		if cond.Type == corev1.NodeReady {
-			state.ReadyStatus = string(cond.Status)
-			notReady = cond.Status != corev1.ConditionTrue
-			break
-		}
+	if cond, ok := readyCondition(node); ok {
+		state.ReadyStatus = string(cond.Status)
+		notReady = cond.Status != corev1.ConditionTrue
 	}
 	if !state.Cordoned && !notReady {
 		return findings.UnschedulableNode{}, false
 	}
 	return state, true
+}
+
+// readyCondition returns the node's Ready condition; ok is false for a node
+// that reports none.
+func readyCondition(node corev1.Node) (cond corev1.NodeCondition, ok bool) {
+	for _, c := range node.Status.Conditions {
+		if c.Type == corev1.NodeReady {
+			return c, true
+		}
+	}
+	return corev1.NodeCondition{}, false
 }

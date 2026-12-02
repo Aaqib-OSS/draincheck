@@ -74,6 +74,12 @@ func verifyCommands(f findings.Finding) []string {
 			"kubectl get node " + strings.Join(names, " "),
 			"kubectl describe node " + names[0],
 		}
+	case findings.TargetNodeNotReadyEvidence:
+		return []string{
+			"kubectl get node " + ev.Node,
+			"kubectl describe node " + ev.Node,
+			fmt.Sprintf("kubectl get pods -A --field-selector spec.nodeName=%s -o wide", ev.Node),
+		}
 	case findings.NoRemainingNodesEvidence:
 		return []string{
 			"kubectl get nodes",

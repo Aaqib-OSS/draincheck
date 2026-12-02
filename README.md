@@ -93,6 +93,7 @@ The exit code is `0` here because no finding reaches the default `--fail-on bloc
 - What a server dry run (`kubectl drain --dry-run=server`) does not show, and draincheck reports (details in the [FAQ](#why-not-kubectl-drain---dry-run) and [docs/COMPARISON.md](docs/COMPARISON.md)):
   - several nodes against one PodDisruptionBudget (`PDB_BATCH_EXCEEDS_BUDGET`);
   - no node left to take the evicted pods, or only cordoned, not `Ready` or tainted ones (`NO_REMAINING_NODES`, `NODE_NOT_SCHEDULABLE`, `WORKLOAD_UNTOLERATED_TAINTS`), or none whose labels fit a workload's node selector or required affinity (`WORKLOAD_UNMATCHED_NODE_LABELS`), or none that taints and labels leave open together (`WORKLOAD_PLACEMENT_COMBINED`);
+  - a node you drain that is not `Ready`, whose pods may never finish terminating (`TARGET_NODE_NOT_READY`);
   - a workload with one replica that goes down while its pod moves (`SINGLE_REPLICA_WORKLOAD`);
   - a workload with several replicas that all sit on the nodes you drain, so the batch takes it fully down (`ALL_REPLICAS_ON_TARGETS`).
 

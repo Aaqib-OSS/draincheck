@@ -11,6 +11,7 @@ func DefaultRules() []Rule {
 		PDBSyncFailed{},
 		NodeNotSchedulable{},
 		NoRemainingNodes{},
+		TargetNodeNotReady{},
 		WorkloadUntoleratedTaints{},
 		WorkloadUnmatchedLabels{},
 		WorkloadPlacementCombined{},

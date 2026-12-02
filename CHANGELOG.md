@@ -15,6 +15,11 @@ entries under `[Unreleased]` in the same pull request as the change (see
 
 #### Analyzer rules
 
+- `TARGET_NODE_NOT_READY`: a target node whose `Ready` condition is `False` or
+  `Unknown` and that has pods the drain waits for. Without a working kubelet
+  they can stay `Terminating` until `kubectl drain` times out, so it is `RISK`.
+  One finding per node, with the status, the reason and the number of pods. A
+  node with nothing to wait for is not reported (#101).
 - `WORKLOAD_UNMATCHED_NODE_LABELS`: a workload whose evicted pods cannot land on
   any node left, because the labels of every node left rule them out (a
   `nodeSelector` or a required node affinity), while taints leave a node open.
