@@ -63,6 +63,14 @@ func TestVerifyCommands(t *testing.T) {
 			"kubectl get node spare-1 spare-2",
 			"kubectl describe node spare-1",
 		}},
+		{"target node not ready", findings.Finding{
+			Resource: findings.ResourceRef{Kind: "Node", Name: "worker-01"},
+			Evidence: findings.TargetNodeNotReadyEvidence{Node: "worker-01"},
+		}, []string{
+			"kubectl get node worker-01",
+			"kubectl describe node worker-01",
+			"kubectl get pods -A --field-selector spec.nodeName=worker-01 -o wide",
+		}},
 		{"no remaining nodes", findings.Finding{Resource: findings.ResourceRef{Kind: "Node", Name: "a,b"}, Evidence: findings.NoRemainingNodesEvidence{}}, []string{
 			"kubectl get nodes",
 			"kubectl get pods -A --field-selector=status.phase=Pending",

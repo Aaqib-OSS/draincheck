@@ -1,0 +1,29 @@
+# Cluster for TARGET_NODE_NOT_READY: one target with a silent kubelet, one that
+# reports itself not Ready, each with a pod the drain waits for.
+apiVersion: v1
+kind: Node
+metadata: {name: worker-01}
+status:
+  conditions: [{type: Ready, status: "Unknown", reason: NodeStatusUnknown}]
+---
+apiVersion: v1
+kind: Node
+metadata: {name: worker-02}
+status:
+  conditions: [{type: Ready, status: "False", reason: KubeletNotReady}]
+---
+apiVersion: v1
+kind: Pod
+metadata: {namespace: shop, name: web-1}
+spec:
+  nodeName: worker-01
+  containers: [{name: c, image: x}]
+status: {phase: Running}
+---
+apiVersion: v1
+kind: Pod
+metadata: {namespace: shop, name: web-2}
+spec:
+  nodeName: worker-02
+  containers: [{name: c, image: x}]
+status: {phase: Running}

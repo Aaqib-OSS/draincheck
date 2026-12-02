@@ -42,6 +42,8 @@ var adviceCases = []adviceCase{
 	{"PDB_SYNC_FAILED", "pdb-sync-failed.yaml", []string{"worker-01", "worker-02"}, DrainOptions{}},
 	{"NODE_NOT_SCHEDULABLE", "node-not-schedulable.yaml", []string{"worker-01"}, DrainOptions{}},
 	{"NO_REMAINING_NODES", "node-not-schedulable.yaml", allNodes, DrainOptions{}},
+	// A silent kubelet and a node that says it is not Ready each have their own advice.
+	{"TARGET_NODE_NOT_READY", "target-node-not-ready.yaml", []string{"worker-01", "worker-02"}, DrainOptions{}},
 	{"WORKLOAD_UNTOLERATED_TAINTS", "workload-untolerated-taints.yaml", []string{"worker", "soft"}, DrainOptions{}},
 	{"WORKLOAD_UNMATCHED_NODE_LABELS", "workload-unmatched-labels.yaml", []string{"worker", "fast"}, DrainOptions{}},
 	{"WORKLOAD_PLACEMENT_COMBINED", "workload-placement-combined.yaml", []string{"worker"}, DrainOptions{}},
@@ -195,6 +197,7 @@ var adviceVariants = []string{
 	"PDB_SYNC_FAILED/UNKNOWN/findings.PDBSyncFailedEvidence",
 	"NODE_NOT_SCHEDULABLE/RISK/findings.NodeNotSchedulableEvidence",
 	"NO_REMAINING_NODES/RISK/findings.NoRemainingNodesEvidence",
+	"TARGET_NODE_NOT_READY/RISK/findings.TargetNodeNotReadyEvidence",
 	"WORKLOAD_UNTOLERATED_TAINTS/RISK/findings.WorkloadUntoleratedTaintsEvidence",
 	"WORKLOAD_UNMATCHED_NODE_LABELS/RISK/findings.WorkloadUnmatchedLabelsEvidence",
 	"WORKLOAD_PLACEMENT_COMBINED/RISK/findings.WorkloadPlacementCombinedEvidence",

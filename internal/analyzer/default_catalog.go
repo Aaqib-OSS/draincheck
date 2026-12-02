@@ -21,6 +21,7 @@ func DefaultCatalog() findings.Catalog {
 		pdbSyncFailedCases,
 		nodeNotSchedulableCases,
 		noRemainingNodesCases,
+		targetNodeNotReadyCases,
 		workloadUntoleratedTaintsCases,
 		workloadUnmatchedLabelsCases,
 		workloadPlacementCombinedCases,
